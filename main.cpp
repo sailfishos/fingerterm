@@ -119,19 +119,6 @@ int main(int argc, char *argv[])
 
     qmlRegisterType<TextRender>("FingerTerm", 1, 0, "TextRender");
     qmlRegisterUncreatableType<Util>("FingerTerm", 1, 0, "Util", "Util is created by app");
-    QQuickView view;
-
-    bool fullscreen = !app.arguments().contains("-nofs");
-    QSize screenSize = QGuiApplication::primaryScreen()->size();
-
-    if (fullscreen) {
-        view.setWidth(screenSize.width());
-        view.setHeight(screenSize.height());
-    } else {
-        view.setWidth(screenSize.width() / 2);
-        view.setHeight(screenSize.height() / 2);
-    }
-
     Terminal term;
     Util util(settings); // takes ownership
     term.setUtil(&util);
@@ -152,6 +139,20 @@ int main(int argc, char *argv[])
             qWarning("failure loading keyboard layout");
             return 1;
         }
+    }
+
+    // Declared after term, util and keyLoader, so it is destroyed first: its QML must not outlive them.
+    QQuickView view;
+
+    bool fullscreen = !app.arguments().contains("-nofs");
+    QSize screenSize = QGuiApplication::primaryScreen()->size();
+
+    if (fullscreen) {
+        view.setWidth(screenSize.width());
+        view.setHeight(screenSize.height());
+    } else {
+        view.setWidth(screenSize.width() / 2);
+        view.setHeight(screenSize.height() / 2);
     }
 
     QQmlContext *context = view.rootContext();
